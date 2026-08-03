@@ -297,27 +297,7 @@ OLED 表情图存放在外部 `W25Q64` 中：
 
 这意味着上位机可以不依赖自定义应用协议，直接通过串口切到官方 bootloader 做后续下载。
 
-## 目录结构
 
-```text
-hal10/
-├─ BSP/
-│  ├─ action.c/h
-│  ├─ command.c/h
-│  ├─ bsp_uart.c/h
-│  ├─ bsp_ota_boot.c/h
-│  ├─ bsp_oled_debug.c/h
-│  ├─ bsp_oled_codetab.c/h
-│  └─ w25q64.c/h
-├─ Core/
-│  ├─ Inc/
-│  └─ Src/
-├─ Drivers/
-├─ Middlewares/
-├─ MDK-ARM/
-├─ hal10.ioc
-└─ README.md
-```
 
 ## 构建与开发
 
