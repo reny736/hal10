@@ -226,6 +226,7 @@ __weak void StartOLED(void *argument)
     }
     
     // 短暂延迟
+    APP_Watchdog_ReportTask(WATCHDOG_TASK_OLED);
     osDelay(100);
   }
   /* USER CODE END StartOLED */
@@ -361,6 +362,7 @@ __weak void StartAction(void *argument)
     }
     
     // 短暂延迟，让出CPU时间片，同时允许其他任务执行
+    APP_Watchdog_ReportTask(WATCHDOG_TASK_ACTION);
     osDelay(10);
   }
   /* USER CODE END StartAction */
@@ -478,6 +480,7 @@ void StartUART(void *argument)
     }
     
     // 短暂延时，让其他任务有机会运行
+    APP_Watchdog_ReportTask(WATCHDOG_TASK_UART);
     osDelay(10);
   }
   /* USER CODE END StartUART */

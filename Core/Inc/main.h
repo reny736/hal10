@@ -40,6 +40,9 @@ extern "C" {
 
 /* Exported macro ------------------------------------------------------------*/
 /* USER CODE BEGIN EM */
+#define WATCHDOG_TASK_OLED    (1UL << 0)
+#define WATCHDOG_TASK_ACTION  (1UL << 1)
+#define WATCHDOG_TASK_UART    (1UL << 2)
 /* USER CODE END EM */
 
 /* Exported functions prototypes ---------------------------------------------*/
@@ -52,6 +55,7 @@ extern "C" {
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
+void APP_Watchdog_ReportTask(uint32_t task_mask);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

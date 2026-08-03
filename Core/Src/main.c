@@ -27,7 +27,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "FreeRTOS.h"
 #include "cmsis_os2.h"
+#include "task.h"
 #include "command.h"
 #include "bsp_uart.h"
 #include <string.h>
@@ -53,13 +55,15 @@
 /* USER CODE BEGIN PV */
 /* 串口接收缓冲区 - 用于存储从串口接收到的数据 */
 uint8_t uart_rx_buffer[10];
+IWDG_HandleTypeDef hiwdg;
+static volatile uint32_t watchdog_task_alive_mask = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
-
+static void MX_IWDG_Init(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -118,6 +122,9 @@ int main(void)
 
   // 串口初始化
   BSP_UART_Init();
+
+  // Start IWDG after the peripherals used during boot are ready.
+  MX_IWDG_Init();
   
   // 发送一句话
 
@@ -183,6 +190,39 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+void APP_Watchdog_ReportTask(uint32_t task_mask)
+{
+  const uint32_t all_tasks_mask = WATCHDOG_TASK_OLED |
+                                  WATCHDOG_TASK_ACTION |
+                                  WATCHDOG_TASK_UART;
+  uint8_t should_refresh = 0;
+
+  taskENTER_CRITICAL();
+  watchdog_task_alive_mask |= task_mask;
+  if ((watchdog_task_alive_mask & all_tasks_mask) == all_tasks_mask)
+  {
+    watchdog_task_alive_mask = 0;
+    should_refresh = 1;
+  }
+  taskEXIT_CRITICAL();
+
+  if (should_refresh)
+  {
+    HAL_IWDG_Refresh(&hiwdg);
+  }
+}
+
+static void MX_IWDG_Init(void)
+{
+  hiwdg.Instance = IWDG;
+  hiwdg.Init.Prescaler = IWDG_PRESCALER_64;
+  hiwdg.Init.Reload = 2499;
+
+  if (HAL_IWDG_Init(&hiwdg) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
 
 /* USER CODE END 4 */
 
